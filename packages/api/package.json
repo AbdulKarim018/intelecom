@@ -1,0 +1,18 @@
+{
+  "name": "@intelecom/api",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/contract.ts",
+    "./client": "./src/client.ts",
+    "./models": "./src/models.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --project tsconfig.json"
+  },
+  "dependencies": {
+    "@orpc/client": "^1.16.6",
+    "@orpc/contract": "^1.16.6",
+    "zod": "^4.6.7"
+  }
+}

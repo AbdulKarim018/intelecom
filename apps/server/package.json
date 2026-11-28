@@ -1,0 +1,32 @@
+{
+  "name": "@intelecom/server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun run cf-typegen && cf dev --mode development -- --persist-to .wrangler/state",
+    "dev:local": "bun run cf-typegen && cf dev --mode development -- --local --persist-to .wrangler/state",
+    "build": "cf build",
+    "cf-typegen": "cf workers types",
+    "typecheck": "bun run cf-typegen && tsc --project tsconfig.json",
+    "db:migrate:local": "cf d1 migrations apply 00000000-0000-4000-8000-000000000001 --local --persist-to .wrangler/state --dir ../../packages/platform/migrations",
+    "test": "bun test tests",
+    "deploy": "bun run db:migrate:remote && cf deploy",
+    "db:migrate:remote": "cf d1 migrations apply 214789ec-0038-4199-a93b-ae789df582c5 --dir ../../packages/platform/migrations"
+  },
+  "dependencies": {
+    "@intelecom/api": "workspace:*",
+    "@intelecom/platform": "workspace:*",
+    "@orpc/openapi": "^1.16.6",
+    "@orpc/server": "^1.16.6",
+    "@orpc/zod": "^1.16.6",
+    "hono": "^4.13.23",
+    "drizzle-orm": "^0.45.4",
+    "cheerio": "^1.1.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "24",
+    "cf": "^1.0.0-rc.6",
+    "wrangler": "^4.169.0"
+  }
+}

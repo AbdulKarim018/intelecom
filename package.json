@@ -1,0 +1,23 @@
+{
+  "name": "intelecom",
+  "private": true,
+  "packageManager": "bun@1.4.5",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "bun run --filter @intelecom/server dev",
+    "dev:local": "bun run --filter @intelecom/server dev:local",
+    "build": "bun run --filter @intelecom/server build",
+    "typecheck": "bun run --workspaces --if-present typecheck",
+    "db:generate": "bun run --filter @intelecom/platform db:generate",
+    "db:migrate:local": "bun run --filter @intelecom/server db:migrate:local",
+    "test": "bun run --filter @intelecom/server test",
+    "seed:samples": "bun scripts/seed-samples.ts",
+    "deploy": "bun run --filter @intelecom/server deploy"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.wrangler/
+.cloudflare/
+*.tsbuildinfo
+apps/server/worker-configuration.d.ts
+
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+!.env.example
+!.dev.vars.example
