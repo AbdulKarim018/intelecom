@@ -2,11 +2,11 @@
 
 A TypeScript monorepo managed by Bun. Install Bun and Node.js (22.12 or newer) to run the Cloudflare CLI.
 
-| Workspace | Purpose |
-| --- | --- |
-| `apps/server` | Hono API running on Cloudflare Workers |
-| `apps/web` | Reserved for the web app |
-| `packages/api` | Shared oRPC contract, Zod schemas, and typed client |
+| Workspace           | Purpose                                                              |
+| ------------------- | -------------------------------------------------------------------- |
+| `apps/server`       | Hono API running on Cloudflare Workers                               |
+| `apps/web`          | Reserved for the web app                                             |
+| `packages/api`      | Shared oRPC contract, Zod schemas, and typed client                  |
 | `packages/platform` | Server-side environment validation and Drizzle ORM for Cloudflare D1 |
 
 ## Local development
@@ -80,13 +80,13 @@ Commit and push the project files, including `bun.lock` and the Drizzle migratio
 
 Use these build settings.
 
-| Setting | Value |
-| --- | --- |
-| Production branch | `main` |
-| Root directory | Repository root (`/`) |
-| Build command | `bun run typecheck` |
-| Deploy command | `bun run deploy` |
-| Preview builds | Disabled for this initial production setup |
+| Setting           | Value                                      |
+| ----------------- | ------------------------------------------ |
+| Production branch | `main`                                     |
+| Root directory    | Repository root (`/`)                      |
+| Build command     | `bun run typecheck`                        |
+| Deploy command    | `bun run deploy`                           |
+| Preview builds    | Disabled for this initial production setup |
 
 Dependencies install automatically using `bun.lock`. The root `packageManager` field pins the Bun version. Keep the root directory at the repository root so Bun can resolve all workspaces. [Build image](https://developers.cloudflare.com/workers/ci-cd/builds/build-image/)
 
