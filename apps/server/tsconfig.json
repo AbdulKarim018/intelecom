@@ -8,6 +8,7 @@
   },
   "include": [
     "src/**/*.ts",
-    "cloudflare.config.ts"
+    "cloudflare.config.ts",
+    "wrangler.config.ts"
   ]
 }

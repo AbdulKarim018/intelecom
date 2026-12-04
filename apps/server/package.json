@@ -5,12 +5,12 @@
   "scripts": {
     "dev": "bun run cf-typegen && cf dev --mode development -- --persist-to .wrangler/state",
     "dev:local": "bun run cf-typegen && cf dev --mode development -- --local --persist-to .wrangler/state",
-    "build": "cf build",
+    "build": "bun run --cwd ../web build && cf build",
     "cf-typegen": "cf workers types",
     "typecheck": "bun run cf-typegen && tsc --project tsconfig.json",
     "db:migrate:local": "cf d1 migrations apply 00000000-0000-4000-8000-000000000001 --local --persist-to .wrangler/state --dir ../../packages/platform/migrations",
     "test": "bun test tests",
-    "deploy": "bun run db:migrate:remote && cf deploy",
+    "deploy": "bun run --cwd ../web build && bun run db:migrate:remote && cf deploy",
     "db:migrate:remote": "cf d1 migrations apply 214789ec-0038-4199-a93b-ae789df582c5 --dir ../../packages/platform/migrations"
   },
   "dependencies": {

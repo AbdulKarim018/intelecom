@@ -9,7 +9,9 @@
   "scripts": {
     "dev": "bun run --filter @intelecom/server dev",
     "dev:local": "bun run --filter @intelecom/server dev:local",
+    "dev:web": "bun run --filter @intelecom/web dev",
     "build": "bun run --filter @intelecom/server build",
+    "build:web": "bun run --filter @intelecom/web build",
     "typecheck": "bun run --workspaces --if-present typecheck",
     "db:generate": "bun run --filter @intelecom/platform db:generate",
     "db:migrate:local": "bun run --filter @intelecom/server db:migrate:local",

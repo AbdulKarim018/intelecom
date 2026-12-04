@@ -6,10 +6,10 @@ These instructions apply to the entire repository. Read `README.md` for setup an
 
 Intelecom is a competitor price tracking tool. Users group product URLs by competitor, collect product and variant data asynchronously, view price history, and receive stored price movement alerts.
 
-- Current work focuses on the server. `apps/web` is a placeholder for later work.
+- `apps/web` is the React dashboard. It uses the typed client, a Vite proxy during development, and same-origin API routes in production. The existing Worker serves the production static assets.
 - Authentication is intentionally deferred. Add it when requested.
 - Images currently remain external source URLs stored in product snapshots. R2 image storage was discussed and explicitly deferred. Add it when requested.
-- Alerts currently live in D1 and are exposed through the API. Email, messaging, and push delivery are future work.
+- Alerts live in D1 and are exposed through the API and dashboard inbox. Email, messaging, and push delivery are future work.
 - Keep the implementation simple and consistent with the existing stack. Avoid unrelated refactors, new infrastructure, or speculative abstractions.
 
 ## Repository map
@@ -21,8 +21,14 @@ Intelecom is a competitor price tracking tool. Users group product URLs by compe
 | `apps/server/src/tracking.ts` | Scheduling, job dispatch, queue consumption, persistence, alerts |
 | `apps/server/src/scraping/` | URL validation, structured extraction, browser/AI fallbacks, money helpers |
 | `apps/server/cloudflare.config.ts` | Cloudflare resources, bindings, domain, and triggers |
+| `apps/server/wrangler.config.ts` | Bundler asset directory, enabled outside development mode |
 | `apps/server/tests/` | Focused Bun tests and representative HTML fixtures |
-| `apps/web` | Future web client workspace |
+| `apps/web` | React dashboard for products, competitors, prices, alerts, and settings |
+| `apps/web/src/pages/` | Individual dashboard screens |
+| `apps/web/src/components/` | Shared UI, shell, chart, tables, job status, and forms |
+| `apps/web/src/hooks/` | Workspace state and asynchronous data hooks |
+| `apps/web/src/lib/` | Typed API access, loaders, routes, formatting, and product helpers |
+| `apps/web/src/data/preview.ts` | Illustrative preview data |
 | `packages/api/src/contract.ts` | Shared oRPC contract and HTTP routes |
 | `packages/api/src/models.ts` | Shared Zod schemas and inferred types |
 | `packages/api/src/client.ts` | Typed client through `createApiClient` |
@@ -43,7 +49,7 @@ Intelecom is a competitor price tracking tool. Users group product URLs by compe
 
 ## API changes
 
-- Start with shared Zod models and the oRPC contract, then implement the handler in `router.ts` and update callers as needed. Preserve type safety across the future web client and server.
+- Start with shared Zod models and the oRPC contract, then implement the handler in `router.ts` and update callers as needed. Preserve type safety across the web client and server.
 - Keep RPC under `/rpc`, OpenAPI endpoints under `/api`, Scalar docs at `/api/docs`, and the generated specification at `/api/openapi.json`.
 - `/health` checks the Worker. `/api/health` and typed `health.check` also query D1.
 - Use contract errors such as `NOT_FOUND`, `CONFLICT`, and `BAD_REQUEST` for expected failures. Keep pagination and nullable override semantics consistent.
@@ -83,13 +89,15 @@ Run these from the repository root unless stated otherwise.
 | `bun install` | Install workspace dependencies |
 | `bun run db:migrate:local` | Apply migrations to local D1 |
 | `bun run dev:local` | Start the local Worker, D1, and queues |
+| `bun run dev:web` | Start the dashboard and proxy requests to the local Worker |
 | `bun run dev` | Develop with the remote browser binding; Cloudflare authentication is needed |
 | `bun run seed:samples` | Add the four sample URLs through the API; defaults to localhost |
 | `bun run typecheck` | Generate binding types and check workspace TypeScript |
 | `bun run test` | Run the focused Bun tests |
-| `bun run build` | Build the Worker without deploying |
+| `bun run build` | Build the dashboard and Worker without deploying |
+| `bun run build:web` | Build the web dashboard into `apps/web/dist` |
 | `bun run db:generate` | Generate Drizzle migrations after schema changes |
-| `bun run deploy` | Apply production migrations and deploy the Worker and triggers |
+| `bun run deploy` | Build the dashboard, apply production migrations, and deploy assets, Worker, domains, and triggers |
 
 **Keep testing light, as explicitly requested by the user.** Use the smallest meaningful verification for the change. Run typecheck for TypeScript changes, relevant fixture tests for extraction/money changes, and a build for Worker/config/bundling changes. Documentation-only changes need a content review, not an application test run. Avoid exhaustive suites, repeated checks without a new reason, or live scraping as routine validation.
 
@@ -104,6 +112,7 @@ When asked to test through the API, use the typed client or documented HTTP endp
 - Local state is under `apps/server/.wrangler/state`. Keep the existing persist path and local database intact during config changes. The CLI manages the internal `v3` directory.
 - `bun run deploy` modifies production. Use it when deployment is part of the authorized task; routine verification uses typecheck/build/local checks.
 - Production Worker is `intelecom-server`, D1 is `intelecom-db`, and queues are `intelecom-scrapes` and `intelecom-scrapes-dead`. API origin is `https://intelecom-api.abdkrm.dev`.
+- Dashboard origin is `https://intelecom.abdkrm.dev`. Production static assets come from `apps/web/dist`, with API/RPC/health paths routed to the Worker. Development mode keeps Vite separate.
 - Resource IDs are in the Cloudflare config and migration scripts. Avoid duplicating them elsewhere. Keep credentials out of source and output.
 - GitHub auto-deploy setup is documented in `README.md`. Its intended settings are repository root `/`, branch `main`, build command `bun run typecheck`, and deploy command `bun run deploy`. Check actual integration status before claiming it is connected.
 - Keep `.env*`, `.dev.vars*`, `.wrangler/`, `.cloudflare/`, and build output ignored. Example environment files may be committed without secrets.

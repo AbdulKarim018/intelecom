@@ -8,9 +8,12 @@ export default defineConfig(({ mode }) => ({
   accountId: "f549df5909700501424190b5b86d5ff6",
   worker: {
     name: "intelecom-server",
-    domains: ["intelecom-api.abdkrm.dev"],
+    domains: ["intelecom-api.abdkrm.dev", "intelecom.abdkrm.dev"],
     compatibilityDate: "2026-11-27",
     entrypoint: "src/index.ts",
+    assets: mode === "development" ? undefined : {
+      runWorkerFirst: ["/api", "/api/*", "/rpc", "/rpc/*", "/health"],
+    },
     triggers: [
       triggers.scheduled({
         schedule: "*/5 * * * *",
